@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage[colorlinks=true, linkcolor=blue, urlcolor=teal]{hyperref}
+
+% --- Custom Colors & Code Styles ---
+\definecolor{codebg}{RGB}{245, 245, 247}
+\definecolor{codekeyword}{RGB}{0, 51, 153}
+\definecolor{codestring}{RGB}{153, 0, 51}
+\definecolor{codecomment}{RGB}{102, 102, 102}
+
+\lstset{
+    backgroundcolor=\color{codebg},
+    basicstyle=\small\ttfamily,
+    breaklines=true,
+    captionpos=b,
+    commentstyle=\color{codecomment},
+    keywordstyle=\color{codekeyword}\bfseries,
+    stringstyle=\color{codestring},
+    showstringspaces=false,
+    frame=single,
+    rulecolor=\color{lightgray},
+    upquote=true
+}
+
+% --- Document Metadata ---
+\title{Configuring VS Code with \LaTeX\ Workshop \\ \large For Automatic Compilation on Save and Live Preview}
+\author{Developer Reference Guide}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+Configuring \textbf{VS Code} with the \textbf{\LaTeX\ Workshop} extension is the absolute peak layout for modern document design. By default, the extension requires manual shortcuts, but with a few simple modifications to your settings, you can make it automatically build your document and refresh your PDF live side-by-side every time you save your file (\texttt{Ctrl+S} or \texttt{Cmd+S}).
+
+Here is how to set up the ultimate fluid workflow.
+
+\section{The Workflow Setup}
+
+\begin{enumerate}[leftmargin=*,label=\textbf{Step \arabic*:}]
+    \item \textbf{Open your settings JSON file} \\
+    While you can change settings via the visual UI, modifying the underlying configuration file is cleaner and prevents conflicting parameters.
+    \begin{itemize}
+        \item Press \texttt{Ctrl+Shift+P} (Windows/Linux) or \texttt{Cmd+Shift+P} (macOS) to open the Command Palette.
+        \item Type \textbf{"Preferences: Open User Settings (JSON)"} and hit Enter.
+    \end{itemize}
+
+    \item \textbf{Add the Auto-Compile and Live Preview configurations} \\
+    Paste the following properties inside the main curly braces \texttt{\{ ... \}} of your \texttt{settings.json} file. If you already have existing configurations, make sure to separate them with a comma:
+\begin{lstlisting}[language=json]
+"latex-workshop.latex.autoBuild.run": "onSave",
+"latex-workshop.view.pdf.viewer": "tab",
+"latex-workshop.view.pdf.hand": false
+\end{lstlisting}
+
+    \item \textbf{Define your compilation recipe (Optional but recommended)} \\
+    By default, \LaTeX\ Workshop tries to guess the correct engine. If your documents contain standard citations or custom bibliographies, tell VS Code exactly how to compile them by appending this reliable standard recipe matrix to your \texttt{settings.json}:
+\begin{lstlisting}[language=json]
+"latex-workshop.latex.recipes": [
+  {
+    "name": "pdflatex -> bibtex -> pdflatex x 2",
+    "tools": ["pdflatex", "bibtex", "pdflatex", "pdflatex"]
+  }
+]
+\end{lstlisting}
+    Save and close your \texttt{settings.json} file.
+\end{enumerate}
+
+\section{Launching the Split Screen View}
+
+Now that your parameters are defined, let's open up a multi-pane environment to check out the real-time updates:
+
+\begin{enumerate}
+    \item Open your \texttt{.tex} document in VS Code.
+    \item Look at the top-right corner of your tab navigation bar. You will see a tiny \textbf{"View \LaTeX\ PDF"} icon (it looks like a small play button symbol or a split document layout icon). Click it.
+    \item Alternatively, use the global shortcut: \texttt{Ctrl+Alt+V} (Windows/Linux) or \texttt{Cmd+Option+V} (macOS).
+    \item Drag the newly opened PDF tab to the right side of your workspace until a split-pane outline snaps into place.
+\end{enumerate}
+
+Now, whenever you edit your markup on the left pane and press save, you will notice a tiny status bar wheel spinning at the bottom left. Within seconds, your PDF document layout automatically shifts on the right to track your changes perfectly.
+
+\section{Key Pro-Tips for Your New Workspace}
+
+\begin{tcolorbox}[colback=blue!5!white,colframe=blue!75!black,title=The SyncTeX Magic Trick (Jump to Code/PDF)]
+\begin{itemize}
+    \item \textbf{From Code to PDF:} Hold \texttt{Ctrl} (or \texttt{Cmd} on Mac) and click on any word in your source code. The PDF viewer will instantly flash and center directly on that exact text paragraph.
+    \item \textbf{From PDF to Code:} Double-click anywhere inside the generated PDF viewer tab. Your cursor in your text editor panel will jump precisely to the line of code that created that element.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=teal!5!white,colframe=teal!75!black,title=Keep Your Folder Clean]
+Compiling \LaTeX\ generates messy auxiliary sidecar tracking data (\texttt{.aux}, \texttt{.log}, \texttt{.out}, \texttt{.toc}). You can keep your workspace beautiful by setting \textbf{\LaTeX\ Workshop} to auto-scrub them after every compile loop. Add this final rule to your settings JSON: \\
+\texttt{"latex-workshop.latex.clean.enabled": true}
+\end{tcolorbox}
+
+\end{document}
